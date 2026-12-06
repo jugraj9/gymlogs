@@ -5,7 +5,7 @@ goals, strength charts and animated form demos. No account, no tracking: data st
 
 ## Install
 
-**iPhone:** open **https://jugraj9.github.io/gymlogs/** in Safari â†’ Share â†’ **Add to Home Screen**.
+**iPhone:** open **https://jugraj9.github.io/gymlogs/** in Safari → Share → **Add to Home Screen**.
 
 **Android:** download **[IronLog.apk](https://jugraj9.github.io/gymlogs/IronLog.apk)** on your phone,
 open it, and allow "Install unknown apps" for your browser when asked. Needs Android 10 or newer.
