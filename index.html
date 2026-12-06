@@ -271,11 +271,12 @@ function finishWorkout(){
     <div class="stat"><b>${a.entries.reduce((n,e)=>n+e.sets.length,0)}</b><span class="muted small">sets</span></div></div>
     ${prs.length?`<p>🏆 New PR${prs.length>1?"s":""}: <b>${prs.map(esc).join(", ")}</b></p>`:""}
     ${g?`<p class="small">This week: <b>${wk} / ${g.days}</b> workouts toward “${esc(g.name)}”.</p>`:""}
-    <button class="primary block" onclick="sendToHealth('${a.id}')">Save to Apple Health / Watch</button>
+    ${APPLE?`<button class="primary block" onclick="sendToHealth('${a.id}')">Save to Apple Health / Watch</button>`:""}
     <button class="block" style="margin-top:8px" onclick="closeSheet()">Done</button>`);
 }
 /* ---------- Apple Health via iPhone Shortcuts ---------- */
 const SC_SAVE="IronLog Save Workout",SC_READ="IronLog Health";
+const APPLE=!window.IronLogAndroid&&/iPhone|iPad|Macintosh/.test(navigator.userAgent);
 function sendToHealth(id){
   const w=S.workouts.find(x=>x.id===id);if(!w)return;
   const mins=Math.max(1,Math.round((w.end-w.start)/60000));
@@ -404,7 +405,7 @@ function vHistory(){
     <div class="row between"><div><h3>${esc(w.name)}</h3><div class="muted small">${fmtDate(w.start)} · ${fmtDur(w.end-w.start)} · ${Math.round(vol(w)).toLocaleString()} ${S.settings.unit}</div></div>
     <button class="danger small" onclick="delWorkout('${w.id}')">Delete</button></div>
     ${w.entries.map(en=>`<div class="small" style="margin-top:6px"><b>${esc(ex(en.exId).name)}</b> <span class="muted">${en.sets.map(s=>s.w+"×"+s.r).join(" · ")}</span></div>`).join("")}
-    <button class="ghost small" style="margin-top:6px;padding-left:0" onclick="sendToHealth('${w.id}')">${w.sentToHealth?"✓ Sent to Apple Health · send again":"Save to Apple Health"}</button></div>`).join(""));
+    ${APPLE?`<button class="ghost small" style="margin-top:6px;padding-left:0" onclick="sendToHealth('${w.id}')">${w.sentToHealth?"✓ Sent to Apple Health · send again":"Save to Apple Health"}</button>`:""}</div>`).join(""));
 }
 function delWorkout(id){if(confirm("Delete this workout permanently?")){S.workouts=S.workouts.filter(w=>w.id!==id);save();render()}}
 
@@ -528,7 +529,8 @@ function vGoals(){
         <input type="number" inputmode="numeric" placeholder="Age" value="${p.age||""}" onchange="S.profile.age=+this.value;save();render()">
         <input type="number" inputmode="numeric" placeholder="Height cm" value="${p.height||""}" onchange="S.profile.height=+this.value;save();render()"></div>
       <select style="margin-top:8px" onchange="S.profile.activity=this.value;save();render()">${[["1.2","Desk job, little exercise"],["1.375","Light: 1–3 workouts/week"],["1.55","Moderate: 3–5 workouts/week"],["1.725","Very active: 6–7 days/week"]].map(([v,l])=>`<option value="${v}" ${(p.activity||"1.375")===v?"selected":""}>${l}</option>`).join("")}</select></div>
-    <div class="card"><div class="row between"><h2 style="margin:0">⌚ Apple Watch / Health</h2><button class="ghost small" onclick="shortcutHelp()">Set up</button></div>
+    ${APPLE?"":`<div class="card"><h2>⌚ Fitness trackers</h2><p class="muted small" style="margin:0">Apple Watch sync works in the iPhone version (through Apple Health). Fitbit's public data API was shut down by Google in late 2026, so it can't connect directly. Log your body weight above to track progress.</p></div>`}
+    <div class="card ${APPLE?"":"hidden"}"><div class="row between"><h2 style="margin:0">⌚ Apple Watch / Health</h2><button class="ghost small" onclick="shortcutHelp()">Set up</button></div>
       ${h?`<div class="row" style="margin-top:10px">${h.steps!=null?`<div class="stat"><b>${h.steps.toLocaleString()}</b><span class="muted small">steps</span></div>`:""}${h.kcal!=null?`<div class="stat"><b>${h.kcal}</b><span class="muted small">active kcal</span></div>`:""}${h.rhr!=null?`<div class="stat"><b>${h.rhr}</b><span class="muted small">resting HR</span></div>`:""}</div>`
         :`<p class="muted small" style="margin:8px 0 0">Pull today's steps, calories, resting heart rate and weight from your Watch.</p>`}
       <div class="row" style="margin-top:10px"><button class="block" onclick="runHealthShortcut()">1 · Get from Watch</button><button class="primary block" onclick="pasteHealth()">2 · Paste</button></div>
@@ -540,6 +542,7 @@ function logBW(){const v=parseFloat(document.getElementById("bw").value);if(!v)r
 function delEx(id){if(confirm("Delete this exercise? Past workouts keep their sets but show it as deleted.")){S.exercises=S.exercises.filter(e=>e.id!==id);save();render()}}
 async function exportData(){
   const json=JSON.stringify(S,null,1),name="ironlog-backup-"+new Date().toISOString().slice(0,10)+".json";
+  if(window.IronLogAndroid){IronLogAndroid.saveBackup(json,name);return}
   const file=new File([json],name,{type:"application/json"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"IronLog backup"});return}catch(e){if(e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click();
