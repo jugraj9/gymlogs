@@ -1,13 +1,13 @@
-# IronLog
+﻿# IronLog
 
 A private, offline gym tracker: tap the muscles you're training, log sets, rest timer, routines,
 goals, strength charts and animated form demos. No account, no tracking: data stays on your phone.
 
 ## Install
 
-**iPhone:** open **https://jugraj9.github.io/ironlog/** in Safari → Share → **Add to Home Screen**.
+**iPhone:** open **https://jugraj9.github.io/gymlogs/** in Safari â†’ Share â†’ **Add to Home Screen**.
 
-**Android:** download **[IronLog.apk](https://jugraj9.github.io/ironlog/IronLog.apk)** on your phone,
+**Android:** download **[IronLog.apk](https://jugraj9.github.io/gymlogs/IronLog.apk)** on your phone,
 open it, and allow "Install unknown apps" for your browser when asked. Needs Android 10 or newer.
 
 ## Build the APK
