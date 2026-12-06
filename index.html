@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>IronLog</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IronLog">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#0f1115;--card:#181b22;--card2:#20242d;--line:#2b303b;--text:#eef0f4;--muted:#8b93a3;
+  --accent:#ff6b2c;--accent2:#ff8d5c;--good:#34c77b;--bad:#ff4d5e;
+  --safe-top:env(safe-area-inset-top);--safe-bot:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,sans-serif}
+body{padding-top:var(--safe-top);padding-bottom:calc(70px + var(--safe-bot));min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:22px;letter-spacing:-.3px}
+main{padding:14px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}.small{font-size:13px}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:0}
+button{font:inherit;color:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--card2);cursor:pointer}
+button.primary{background:var(--accent);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:var(--accent);padding:6px 8px}
+button.danger{background:transparent;color:var(--bad)}
+button.block{width:100%;padding:13px}
+input,select{font:inherit;font-size:16px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input[type=number]{text-align:center;padding:8px 4px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:#12151b;border-top:1px solid var(--line);padding-bottom:var(--safe-bot)}
+nav button{flex:1;background:none;border-radius:0;padding:9px 0 8px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.body-map{display:flex;justify-content:center;gap:18px}
+.body-map svg{width:46%;max-width:170px}
+.body-map .m{fill:#2c3240;stroke:#3a4152;stroke-width:1;cursor:pointer;transition:fill .15s}
+.body-map .m.on{fill:var(--accent)}
+.body-map .base{fill:#232833}
+.setgrid{display:grid;grid-template-columns:34px 1fr 1fr 44px;gap:6px;align-items:center;margin-top:8px}
+.setgrid .hd{font-size:12px;color:var(--muted);text-align:center}
+.setno{text-align:center;color:var(--muted);font-weight:600}
+.chk{width:44px;height:38px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0}
+.chk.on{background:var(--good);border-color:var(--good);color:#fff}
+.setrow.done input{border-color:var(--good)}
+.prev{font-size:12px;color:var(--muted)}
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:0}
+.timer{position:fixed;left:12px;right:12px;bottom:calc(78px + var(--safe-bot));z-index:9;background:var(--accent);color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px #0008}
+.timer b{font-size:22px;font-variant-numeric:tabular-nums}
+.timer button{background:#fff3;color:#fff;padding:6px 10px}
+.sheet-bg{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end}
+.sheet{background:var(--card);width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + var(--safe-bot))}
+.stat{flex:1;background:var(--card2);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px}
+canvas{width:100%;height:200px;display:block}
+.empty{text-align:center;padding:30px 10px;color:var(--muted)}
+.hidden{display:none!important}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goal-opt{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left}
+.goal-opt b{display:block;margin:4px 0 2px}.goal-opt.on{border-color:var(--accent);background:#ff6b2c22}
+.bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}.bar>div{height:8px;background:var(--accent);border-radius:4px}
+.demo-box{background:#12151b;border-radius:12px;display:flex;justify-content:center;margin:10px 0}
+.demo-box svg{width:100%;max-width:260px;aspect-ratio:1}
+.cues{margin:0;padding-left:20px}.cues li{margin:6px 0}
+.play{background:var(--card2);color:var(--accent);border-radius:999px;padding:5px 10px;font-size:13px;margin-right:8px}
+textarea{font:inherit;font-size:16px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:70px}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:5px 0}
+code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1 id="title">Workout</h1><div id="hdr-act"></div></header>
+<main id="view"></main>
+<div id="timer" class="timer hidden"><div><div class="small">Rest</div><b id="tleft">0:00</b></div>
+  <div class="row"><button onclick="Timer.add(-15)">−15</button><button onclick="Timer.add(15)">+15</button><button onclick="Timer.stop()">Skip</button></div></div>
+<nav id="nav"></nav>
+<div id="sheet-root"></div>
+
+<script src="demos.js?v=3"></script>
+<script>
+/* ---------- data ---------- */
+const MUSCLES=["Chest","Shoulders","Biceps","Triceps","Forearms","Abs","Back","Lats","Traps","Glutes","Quads","Hamstrings","Calves"];
+const DEFAULT_EX=[
+ ["Bench Press","Chest"],["Incline Dumbbell Press","Chest"],["Dumbbell Fly","Chest"],["Push-up","Chest"],["Cable Crossover","Chest"],["Chest Dip","Chest"],
+ ["Overhead Press","Shoulders"],["Dumbbell Shoulder Press","Shoulders"],["Lateral Raise","Shoulders"],["Rear Delt Fly","Shoulders"],["Face Pull","Shoulders"],
+ ["Barbell Curl","Biceps"],["Dumbbell Curl","Biceps"],["Hammer Curl","Biceps"],["Preacher Curl","Biceps"],
+ ["Tricep Pushdown","Triceps"],["Skull Crusher","Triceps"],["Overhead Tricep Extension","Triceps"],["Close-Grip Bench Press","Triceps"],
+ ["Wrist Curl","Forearms"],["Farmer's Walk","Forearms"],
+ ["Crunch","Abs"],["Plank (sec)","Abs"],["Hanging Leg Raise","Abs"],["Cable Crunch","Abs"],
+ ["Deadlift","Back"],["Barbell Row","Back"],["Seated Cable Row","Back"],["Dumbbell Row","Back"],["Back Extension","Back"],
+ ["Pull-up","Lats"],["Lat Pulldown","Lats"],["Straight-Arm Pulldown","Lats"],
+ ["Barbell Shrug","Traps"],["Dumbbell Shrug","Traps"],
+ ["Hip Thrust","Glutes"],["Glute Bridge","Glutes"],["Bulgarian Split Squat","Glutes"],
+ ["Squat","Quads"],["Leg Press","Quads"],["Leg Extension","Quads"],["Lunge","Quads"],["Front Squat","Quads"],
+ ["Romanian Deadlift","Hamstrings"],["Leg Curl","Hamstrings"],["Good Morning","Hamstrings"],
+ ["Standing Calf Raise","Calves"],["Seated Calf Raise","Calves"]
+];
+const KEY="ironlog.v1";
+let S=load();
+function load(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!d||!d.exercises)d={exercises:DEFAULT_EX.map(([n,m],i)=>({id:"e"+i,name:n,muscle:m})),routines:[],workouts:[],active:null,
+    settings:{unit:"kg",rest:90},bodyweight:[]};
+  d.health=d.health||[];d.goal=d.goal||null;d.profile=d.profile||{};d.bodyweight=d.bodyweight||[];
+  return d;
+}
+/* ---------- goals ---------- */
+const GOALS={
+ muscle:{name:"Build lean muscle",icon:"💪",reps:"8–12",sets:"3–4",rest:90,days:4,kcal:250,protein:2.0,
+   desc:"Add muscle while staying lean. Moderate weights, controlled reps, a small calorie surplus.",
+   tips:["Add a little weight or 1 rep each week (progressive overload)","Hit each muscle about twice a week","Sleep 7–9 hours; that's when muscle grows"]},
+ bulk:{name:"Gain weight",icon:"🍽️",reps:"6–12",sets:"3–5",rest:120,days:4,kcal:450,protein:1.8,
+   desc:"Put on size and body weight. Focus on big compound lifts and eating more than you burn.",
+   tips:["Aim to gain about 0.25–0.5% of body weight per week","Prioritise squat, bench, deadlift, rows, presses","Eat 4+ meals a day; liquid calories help"]},
+ cut:{name:"Lose fat",icon:"🔥",reps:"10–15",sets:"3",rest:60,days:4,kcal:-450,protein:2.2,
+   desc:"Lose fat while keeping your muscle. Keep lifting, shorter rest, and a moderate calorie deficit.",
+   tips:["Aim to lose about 0.5–1% of body weight per week","Keep protein high to protect muscle","Walk daily: 8–10k steps makes a big difference"]},
+ strength:{name:"Get stronger",icon:"🏋️",reps:"3–6",sets:"4–5",rest:180,days:3,kcal:150,protein:1.8,
+   desc:"Lift heavier. Low reps, long rest, focused on the main barbell lifts.",
+   tips:["Track your estimated 1RM in Progress","Warm up with lighter sets before heavy ones","Rest fully between sets; quality over speed"]},
+ fit:{name:"Stay fit & healthy",icon:"❤️",reps:"10–15",sets:"2–3",rest:60,days:3,kcal:0,protein:1.6,
+   desc:"Feel good, move well, stay consistent. Full-body sessions a few times a week.",
+   tips:["Consistency beats intensity","Mix in some cardio on rest days","Train the whole body each session"]}
+};
+const goal=()=>S.goal&&GOALS[S.goal.type]?{...GOALS[S.goal.type],...S.goal}:null;
+const toKg=v=>S.settings.unit==="lb"?v*0.4536:v;
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ex=id=>S.exercises.find(e=>e.id===id)||{name:"(deleted)",muscle:""};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const e1rm=(w,r)=>r>0&&w>0?w*(1+r/30):0;
+const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const fmtDur=ms=>{const m=Math.round(ms/60000);return m>=60?Math.floor(m/60)+"h "+(m%60)+"m":m+" min"};
+const vol=w=>w.entries.reduce((a,en)=>a+en.sets.filter(s=>s.done).reduce((b,s)=>b+(+s.w||0)*(+s.r||0),0),0);
+
+/* ---------- nav ---------- */
+const ICONS={
+ workout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',
+ history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>',
+ goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+ routines:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+ settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'
+};
+const TABS=[["workout","Workout"],["goals","Goals"],["history","History"],["progress","Progress"],["routines","Routines"],["settings","Settings"]];
+let tab="workout";
+function renderNav(){document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" onclick="go('${k}')">${ICONS[k]}${l}</button>`).join("")}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function render(){renderNav();document.getElementById("hdr-act").innerHTML="";({workout:vWorkout,goals:vGoals,history:vHistory,progress:vProgress,routines:vRoutines,settings:vSettings})[tab]()}
+const V=h=>document.getElementById("view").innerHTML=h;
+const T=t=>document.getElementById("title").textContent=t;
+
+/* ---------- body map ---------- */
+function bodyMap(sel){
+  const s=(tag,attrs,n)=>`<${tag} ${attrs} class="m ${sel.includes(n)?"on":""}" onclick="toggleMuscle('${n}')"><title>${n}</title></${tag}>`;
+  const head='<circle class="base" cx="60" cy="18" r="13"/><rect class="base" x="54" y="30" width="12" height="8"/>';
+  const front=`<svg viewBox="0 0 120 260">${head}
+   ${s("path",'d="M30 44 Q60 36 90 44 L90 50 Q60 46 30 50Z"',"Traps")}
+   ${s("ellipse",'cx="26" cy="56" rx="11" ry="10"',"Shoulders")}${s("ellipse",'cx="94" cy="56" rx="11" ry="10"',"Shoulders")}
+   ${s("path",'d="M38 50 H82 V76 Q60 84 38 76Z"',"Chest")}
+   ${s("rect",'x="14" y="67" width="12" height="30" rx="6"',"Biceps")}${s("rect",'x="94" y="67" width="12" height="30" rx="6"',"Biceps")}
+   ${s("rect",'x="10" y="100" width="12" height="34" rx="6"',"Forearms")}${s("rect",'x="98" y="100" width="12" height="34" rx="6"',"Forearms")}
+   ${s("rect",'x="44" y="82" width="32" height="46" rx="6"',"Abs")}
+   ${s("rect",'x="38" y="134" width="20" height="58" rx="9"',"Quads")}${s("rect",'x="62" y="134" width="20" height="58" rx="9"',"Quads")}
+   ${s("rect",'x="40" y="198" width="15" height="46" rx="7"',"Calves")}${s("rect",'x="65" y="198" width="15" height="46" rx="7"',"Calves")}
+   <text x="60" y="258" fill="#8b93a3" font-size="10" text-anchor="middle">FRONT</text></svg>`;
+  const back=`<svg viewBox="0 0 120 260">${head}
+   ${s("path",'d="M30 44 Q60 34 90 44 L76 66 H44Z"',"Traps")}
+   ${s("ellipse",'cx="26" cy="56" rx="11" ry="10"',"Shoulders")}${s("ellipse",'cx="94" cy="56" rx="11" ry="10"',"Shoulders")}
+   ${s("path",'d="M38 64 H82 L78 102 H42Z"',"Lats")}
+   ${s("rect",'x="44" y="104" width="32" height="22" rx="5"',"Back")}
+   ${s("rect",'x="14" y="67" width="12" height="30" rx="6"',"Triceps")}${s("rect",'x="94" y="67" width="12" height="30" rx="6"',"Triceps")}
+   ${s("rect",'x="10" y="100" width="12" height="34" rx="6"',"Forearms")}${s("rect",'x="98" y="100" width="12" height="34" rx="6"',"Forearms")}
+   ${s("ellipse",'cx="60" cy="140" rx="24" ry="13"',"Glutes")}
+   ${s("rect",'x="38" y="154" width="20" height="40" rx="9"',"Hamstrings")}${s("rect",'x="62" y="154" width="20" height="40" rx="9"',"Hamstrings")}
+   ${s("rect",'x="40" y="198" width="15" height="46" rx="7"',"Calves")}${s("rect",'x="65" y="198" width="15" height="46" rx="7"',"Calves")}
+   <text x="60" y="258" fill="#8b93a3" font-size="10" text-anchor="middle">BACK</text></svg>`;
+  return `<div class="body-map">${front}${back}</div>`;
+}
+let pickMuscles=[];
+function toggleMuscle(n){const i=pickMuscles.indexOf(n);i<0?pickMuscles.push(n):pickMuscles.splice(i,1);render()}
+
+/* ---------- workout ---------- */
+function startWorkout(routineId){
+  const r=S.routines.find(x=>x.id===routineId);
+  S.active={id:uid(),start:Date.now(),name:r?r.name:(pickMuscles.length?pickMuscles.join(" + "):"Workout"),
+    entries:(r?r.exIds:[]).map(id=>newEntry(id))};
+  save();render();
+}
+function lastSets(exId){
+  for(let i=S.workouts.length-1;i>=0;i--){const en=S.workouts[i].entries.find(e=>e.exId===exId&&e.sets.some(s=>s.done));if(en)return en.sets.filter(s=>s.done)}
+  return null;
+}
+function newEntry(exId){
+  const prev=lastSets(exId);
+  const sets=prev?prev.map(s=>({w:s.w,r:s.r,done:false})):[{w:"",r:"",done:false},{w:"",r:"",done:false},{w:"",r:"",done:false}];
+  return{exId,sets};
+}
+function vWorkout(){
+  const a=S.active;
+  if(!a){
+    T("Workout");
+    const sugg=S.exercises.filter(e=>pickMuscles.includes(e.muscle));
+    V(`<div class="card"><h2>What are you training today?</h2><p class="muted small" style="margin:0 0 10px">Tap muscles on the body, then start.</p>
+      ${bodyMap(pickMuscles)}
+      <div class="chips" style="margin-top:12px">${MUSCLES.map(m=>`<span class="chip ${pickMuscles.includes(m)?"on":""}" onclick="toggleMuscle('${m}')">${m}</span>`).join("")}</div>
+      <button class="primary block" style="margin-top:14px" onclick="startWorkoutMuscles()">${pickMuscles.length?`Start ${esc(pickMuscles.join(" + "))} workout`:"Start empty workout"}</button>
+      ${sugg.length?`<p class="muted small" style="margin:10px 0 0">${sugg.length} exercises will be suggested.</p>`:""}</div>
+      ${goal()?`<div class="card" onclick="go('goals')"><div class="row between"><span>${goal().icon} <b>${esc(goal().name)}</b></span><span class="small"><b>${weekCount()}</b> / ${goal().days} this week</span></div>
+        <div class="bar" style="margin-top:8px"><div style="width:${Math.min(100,weekCount()/goal().days*100)}%"></div></div></div>`
+        :`<div class="card" onclick="go('goals')"><b>🎯 Set your goal</b><div class="muted small">Gain weight, build lean muscle, lose fat… IronLog will tailor reps and rest.</div></div>`}
+      ${S.routines.length?`<div class="card"><h2>Start from a routine</h2>${S.routines.map(r=>`<div class="list-item"><div><h3>${esc(r.name)}</h3><div class="muted small">${r.exIds.length} exercises</div></div><button class="primary" onclick="startWorkout('${r.id}')">Start</button></div>`).join("")}</div>`:""}
+      ${weekCard()}`);
+    return;
+  }
+  T(a.name);
+  document.getElementById("hdr-act").innerHTML=`<button class="primary" onclick="finishWorkout()">Finish</button>`;
+  const u=S.settings.unit;
+  V(`<div class="muted small" style="margin-bottom:10px">Started ${new Date(a.start).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} · <span id="elapsed">${fmtDur(Date.now()-a.start)}</span></div>
+   ${a.entries.map((en,ei)=>{const e=ex(en.exId),prev=lastSets(en.exId);return `<div class="card">
+     <div class="row between"><h3 style="color:var(--accent2)">${esc(e.name)}</h3><span>${Demo.has(e.name)?`<button class="play" onclick="showDemo('${e.id}')">▶ Form</button>`:""}<button class="danger small" style="padding:6px" onclick="removeEntry(${ei})">✕</button></span></div>
+     <div class="muted small">${esc(e.muscle)}${prev?` · last: ${prev.map(s=>s.w+"×"+s.r).join(", ")}`:""}${goal()?` · <span style="color:var(--accent2)">goal ${goal().reps} reps</span>`:""}</div>
+     <div class="setgrid"><div class="hd">Set</div><div class="hd">${u}</div><div class="hd">Reps</div><div class="hd">✓</div>
+     ${en.sets.map((s,si)=>`<div class="setno">${si+1}</div>
+       <input type="number" inputmode="decimal" value="${esc(s.w)}" onchange="setVal(${ei},${si},'w',this.value)">
+       <input type="number" inputmode="numeric" value="${esc(s.r)}" onchange="setVal(${ei},${si},'r',this.value)">
+       <button class="chk ${s.done?"on":""}" onclick="toggleDone(${ei},${si})">✓</button>`).join("")}</div>
+     <div class="row" style="margin-top:8px"><button class="ghost" onclick="addSet(${ei})">+ Add set</button>${en.sets.length>1?`<button class="ghost" style="color:var(--muted)" onclick="delSet(${ei})">− Remove last</button>`:""}</div></div>`}).join("")}
+   <button class="block" onclick="openExercisePicker()">+ Add exercise</button>
+   <button class="danger block" style="margin-top:10px" onclick="discardWorkout()">Discard workout</button>`);
+}
+function startWorkoutMuscles(){
+  startWorkout(null);
+  if(pickMuscles.length)openExercisePicker(pickMuscles);
+}
+function setVal(ei,si,k,v){S.active.entries[ei].sets[si][k]=v;save()}
+function toggleDone(ei,si){
+  const s=S.active.entries[ei].sets[si];s.done=!s.done;save();
+  if(s.done)Timer.start(S.settings.rest);
+  render();
+}
+function addSet(ei){const sets=S.active.entries[ei].sets,l=sets[sets.length-1]||{};sets.push({w:l.w||"",r:l.r||"",done:false});save();render()}
+function delSet(ei){S.active.entries[ei].sets.pop();save();render()}
+function removeEntry(ei){if(confirm("Remove this exercise?")){S.active.entries.splice(ei,1);save();render()}}
+function discardWorkout(){if(confirm("Discard this workout? Nothing will be saved.")){S.active=null;pickMuscles=[];Timer.stop();save();render()}}
+function finishWorkout(){
+  const a=S.active;
+  a.entries=a.entries.map(en=>({...en,sets:en.sets.filter(s=>s.done)})).filter(en=>en.sets.length);
+  if(!a.entries.length){if(!confirm("No sets are checked off. Discard workout?"))return;S.active=null;save();render();return}
+  a.end=Date.now();
+  const prs=a.entries.filter(en=>{const best=Math.max(...en.sets.map(s=>e1rm(+s.w,+s.r)));return best>bestE1rm(en.exId)}).map(en=>ex(en.exId).name);
+  S.workouts.push(a);S.active=null;pickMuscles=[];Timer.stop();save();
+  go("history");
+  const g=goal(),wk=weekCount();
+  sheet(`<h2>Workout saved! 💪</h2>
+    <div class="row" style="margin:10px 0"><div class="stat"><b>${fmtDur(a.end-a.start)}</b><span class="muted small">time</span></div>
+    <div class="stat"><b>${Math.round(vol(a)).toLocaleString()}</b><span class="muted small">${S.settings.unit} volume</span></div>
+    <div class="stat"><b>${a.entries.reduce((n,e)=>n+e.sets.length,0)}</b><span class="muted small">sets</span></div></div>
+    ${prs.length?`<p>🏆 New PR${prs.length>1?"s":""}: <b>${prs.map(esc).join(", ")}</b></p>`:""}
+    ${g?`<p class="small">This week: <b>${wk} / ${g.days}</b> workouts toward “${esc(g.name)}”.</p>`:""}
+    <button class="primary block" onclick="sendToHealth('${a.id}')">Save to Apple Health / Watch</button>
+    <button class="block" style="margin-top:8px" onclick="closeSheet()">Done</button>`);
+}
+/* ---------- Apple Health via iPhone Shortcuts ---------- */
+const SC_SAVE="IronLog Save Workout",SC_READ="IronLog Health";
+function sendToHealth(id){
+  const w=S.workouts.find(x=>x.id===id);if(!w)return;
+  const mins=Math.max(1,Math.round((w.end-w.start)/60000));
+  if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent)){alert("This sends the workout to Apple Health through the Shortcuts app, so it only works on your iPhone.");return}
+  w.sentToHealth=true;save();
+  location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(SC_SAVE)}&input=text&text=${mins}`;
+}
+const todayKey=()=>new Date().toLocaleDateString("en-CA");
+function parseHealth(txt){
+  const get=k=>{const m=txt.match(new RegExp(k+"\\s*[=:]\\s*([\\d.,]+)\\s*([a-zA-Z]*)","i"));return m?{raw:m[1],u:(m[2]||"").toLowerCase()}:null};
+  const int=k=>{const m=get(k);return m?Math.round(parseFloat(m.raw.replace(/,/g,""))):null};
+  const out={d:todayKey()};
+  const s=int("steps");if(s!=null)out.steps=s;
+  const k=int("kcal")??int("energy");if(k!=null)out.kcal=k;
+  const h=int("rhr")??int("heart");if(h!=null)out.rhr=h;
+  const w=get("weight");
+  if(w){let v=parseFloat(w.raw.replace(",","."));const unit=S.settings.unit;
+    if(w.u.startsWith("lb")&&unit==="kg")v=v*0.4536;else if(w.u.startsWith("kg")&&unit==="lb")v=v/0.4536;
+    out.weight=Math.round(v*10)/10}
+  return Object.keys(out).length>1?out:null;
+}
+function saveHealth(h){
+  const i=S.health.findIndex(x=>x.d===h.d);i<0?S.health.push(h):S.health[i]={...S.health[i],...h};
+  if(h.weight){const last=S.bodyweight[S.bodyweight.length-1];
+    if(!last||new Date(last.t).toLocaleDateString("en-CA")!==h.d)S.bodyweight.push({t:Date.now(),v:h.weight});else last.v=h.weight}
+  save();render();toast("Health data imported");
+}
+async function pasteHealth(){
+  let txt="";
+  try{txt=await navigator.clipboard.readText()}catch(e){}
+  const h=txt&&parseHealth(txt);
+  if(h){saveHealth(h);return}
+  sheet(`<h2>Paste Health data</h2><p class="muted small">Couldn't read the clipboard automatically. Long-press below, tap Paste, then Import.</p>
+    <textarea id="hp" placeholder="ironlog weight=72.4 kg steps=8432 kcal=512 rhr=58"></textarea>
+    <button class="primary block" style="margin-top:10px" onclick="const h=parseHealth(document.getElementById('hp').value);if(h){closeSheet();saveHealth(h)}else alert('No Health numbers found in that text.')">Import</button>`);
+}
+function runHealthShortcut(){location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(SC_READ)}`}
+function shortcutHelp(){
+  sheet(`<div class="row between"><h2 style="margin:0">Connect Apple Watch</h2><button class="ghost" onclick="closeSheet()">Done</button></div>
+   <p class="small muted">Web apps can't read Apple Health directly, so two small Shortcuts act as the bridge. You make them once in the <b>Shortcuts</b> app. Names must match exactly.</p>
+   <h3>1 · “${SC_READ}” (Watch → IronLog)</h3>
+   <ol class="steps small">
+    <li>Shortcuts → <b>+</b> → name it <code>${SC_READ}</code></li>
+    <li>Add <b>Find Health Samples</b>: Type <i>Weight</i>, sort by Start Date latest first, limit 1</li>
+    <li>Add <b>Find Health Samples</b>: Type <i>Steps</i>, Start Date <i>is today</i>. Then <b>Calculate Statistics</b> → <i>Sum</i></li>
+    <li>Same again for <i>Active Energy</i> (today, Sum)</li>
+    <li>Add <b>Find Health Samples</b>: Type <i>Resting Heart Rate</i>, latest first, limit 1</li>
+    <li>Add <b>Text</b>: <code>ironlog weight=[Weight] steps=[Sum] kcal=[Sum] rhr=[Resting HR]</code> (tap each blank to insert the matching result)</li>
+    <li>Add <b>Copy to Clipboard</b></li>
+   </ol>
+   <p class="small">Then in IronLog: tap <b>Get from Watch</b> → it runs → come back here → tap <b>Paste</b>.</p>
+   <h3>2 · “${SC_SAVE}” (IronLog → Watch rings)</h3>
+   <ol class="steps small">
+    <li>New shortcut named <code>${SC_SAVE}</code>, turn on <b>Receive input</b> (Text)</li>
+    <li>Add <b>Adjust Date</b>: subtract <i>Shortcut Input</i> minutes from <i>Current Date</i></li>
+    <li>Add <b>Log Workout</b>: Type <i>Traditional Strength Training</i>, Start <i>Adjusted Date</i>, Duration <i>Shortcut Input</i> minutes</li>
+   </ol>
+   <p class="small">After each workout, tap <b>Save to Apple Health</b>. It appears in Fitness and counts toward your rings.</p>
+   <p class="small muted">If an action name looks slightly different on your iOS version, search for the closest Health action.</p>`);
+}
+function weekCount(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return S.workouts.filter(w=>w.start>=d.getTime()).length}
+function bestE1rm(exId){let b=0;S.workouts.forEach(w=>w.entries.forEach(en=>{if(en.exId===exId)en.sets.forEach(s=>b=Math.max(b,e1rm(+s.w,+s.r)))}));return b}
+function weekCard(){
+  const wk=Date.now()-7*864e5,recent=S.workouts.filter(w=>w.start>wk);
+  return `<div class="card"><h2>Last 7 days</h2><div class="row"><div class="stat"><b>${recent.length}</b><span class="muted small">workouts</span></div>
+   <div class="stat"><b>${Math.round(recent.reduce((a,w)=>a+vol(w),0)).toLocaleString()}</b><span class="muted small">${S.settings.unit} lifted</span></div>
+   <div class="stat"><b>${recent.reduce((a,w)=>a+w.entries.reduce((b,e)=>b+e.sets.length,0),0)}</b><span class="muted small">sets</span></div></div></div>`;
+}
+
+/* ---------- exercise picker sheet ---------- */
+let pickerFilter=[],pickerQuery="",pickerCb=null;
+function openExercisePicker(muscles,cb){pickerFilter=muscles?[...muscles]:[];pickerQuery="";pickerCb=cb||null;drawPicker()}
+function drawPicker(){
+  const list=S.exercises.filter(e=>(!pickerFilter.length||pickerFilter.includes(e.muscle))&&e.name.toLowerCase().includes(pickerQuery.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById("sheet-root").innerHTML=`<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet">
+   <div class="row between"><h2 style="margin:0">Add exercise</h2><button class="ghost" onclick="closeSheet()">Done</button></div>
+   <input id="pq" placeholder="Search…" value="${esc(pickerQuery)}" oninput="pickerQuery=this.value;drawPicker();const i=document.getElementById('pq');i.focus();i.setSelectionRange(99,99)" style="margin:10px 0">
+   <div class="chips" style="margin-bottom:8px">${MUSCLES.map(m=>`<span class="chip ${pickerFilter.includes(m)?"on":""}" onclick="togglePF('${m}')">${m}</span>`).join("")}</div>
+   ${list.map(e=>`<div class="list-item" onclick="pickEx('${e.id}')"><div><div>${esc(e.name)}</div><div class="muted small">${esc(e.muscle)}</div></div><span class="row">${Demo.has(e.name)?`<button class="play" onclick="event.stopPropagation();showDemo('${e.id}',true)">▶ Form</button>`:""}<span style="color:var(--accent);font-size:22px">+</span></span></div>`).join("")||'<div class="empty">No exercises match.</div>'}
+   <button class="block" style="margin-top:10px" onclick="newCustomEx()">+ Create custom exercise</button></div></div>`;
+}
+function togglePF(m){const i=pickerFilter.indexOf(m);i<0?pickerFilter.push(m):pickerFilter.splice(i,1);drawPicker()}
+function pickEx(id){
+  if(pickerCb){pickerCb(id);return}
+  S.active.entries.push(newEntry(id));save();render();
+  toast(ex(id).name+" added");
+}
+function newCustomEx(){
+  const n=prompt("Exercise name");if(!n)return;
+  const m=prompt("Muscle group ("+MUSCLES.join(", ")+")",pickerFilter[0]||"Chest");
+  const mm=MUSCLES.find(x=>x.toLowerCase()===(m||"").trim().toLowerCase())||"Chest";
+  S.exercises.push({id:uid(),name:n.trim(),muscle:mm,custom:true});save();drawPicker();
+}
+function closeSheet(){Demo.stop();document.getElementById("sheet-root").innerHTML=""}
+function sheet(html){document.getElementById("sheet-root").innerHTML=`<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet">${html}</div></div>`}
+function showDemo(id,fromPicker){
+  const e=ex(id),info=Demo.info(e.name);if(!info)return;
+  const canAdd=fromPicker;
+  sheet(`<div class="row between"><h2 style="margin:0">${esc(e.name)}</h2><button class="ghost" onclick="${fromPicker?"drawPicker()":"closeSheet()"}">${fromPicker?"‹ Back":"Done"}</button></div>
+    <div class="muted small">${esc(e.muscle)} · ${info.view==="front"?"front view":"side view"}</div>
+    <div class="demo-box"><svg id="demo-svg" viewBox="0 0 200 200"></svg></div>
+    <h3 style="margin-bottom:4px">How to do it right</h3><ol class="cues">${info.cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ol>
+    ${goal()?`<p class="small" style="color:var(--accent2)">For your goal (${esc(goal().name)}): ${goal().sets} sets of ${goal().reps} reps, ${goal().rest}s rest.</p>`:""}
+    <p class="muted small">Start light and stop if anything hurts. These are simplified movement guides, not a substitute for a coach.</p>
+    ${canAdd?`<button class="primary block" onclick="pickEx('${id}');${pickerCb?"drawPicker()":"closeSheet()"}">Add to ${pickerCb?"routine":"workout"}</button>`:""}`);
+  Demo.play(e.name,document.getElementById("demo-svg"));
+}
+function toast(msg){const t=document.createElement("div");t.textContent=msg;t.style.cssText="position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:999px;z-index:50;font-size:14px";document.body.appendChild(t);setTimeout(()=>t.remove(),1200)}
+
+/* ---------- rest timer ---------- */
+const Timer={end:0,iv:null,
+  start(sec){this.end=Date.now()+sec*1000;document.getElementById("timer").classList.remove("hidden");clearInterval(this.iv);this.iv=setInterval(()=>this.tick(),250);this.tick()},
+  add(s){this.end+=s*1000;this.tick()},
+  stop(){clearInterval(this.iv);document.getElementById("timer").classList.add("hidden")},
+  tick(){const l=Math.max(0,Math.ceil((this.end-Date.now())/1000));document.getElementById("tleft").textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");
+    if(l<=0){this.stop();beep();if(navigator.vibrate)navigator.vibrate([200,100,200])}}
+};
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.3,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6)}catch(e){}}
+setInterval(()=>{const el=document.getElementById("elapsed");if(el&&S.active)el.textContent=fmtDur(Date.now()-S.active.start)},20000);
+
+/* ---------- history ---------- */
+function vHistory(){
+  T("History");
+  if(!S.workouts.length){V('<div class="empty">No workouts yet.<br>Finish your first workout and it shows up here.</div>');return}
+  V([...S.workouts].reverse().map(w=>`<div class="card">
+    <div class="row between"><div><h3>${esc(w.name)}</h3><div class="muted small">${fmtDate(w.start)} · ${fmtDur(w.end-w.start)} · ${Math.round(vol(w)).toLocaleString()} ${S.settings.unit}</div></div>
+    <button class="danger small" onclick="delWorkout('${w.id}')">Delete</button></div>
+    ${w.entries.map(en=>`<div class="small" style="margin-top:6px"><b>${esc(ex(en.exId).name)}</b> <span class="muted">${en.sets.map(s=>s.w+"×"+s.r).join(" · ")}</span></div>`).join("")}
+    <button class="ghost small" style="margin-top:6px;padding-left:0" onclick="sendToHealth('${w.id}')">${w.sentToHealth?"✓ Sent to Apple Health · send again":"Save to Apple Health"}</button></div>`).join(""));
+}
+function delWorkout(id){if(confirm("Delete this workout permanently?")){S.workouts=S.workouts.filter(w=>w.id!==id);save();render()}}
+
+/* ---------- progress ---------- */
+let progEx=null;
+function vProgress(){
+  T("Progress");
+  const used=[...new Set(S.workouts.flatMap(w=>w.entries.map(e=>e.exId)))];
+  if(!used.length){V('<div class="empty">Log a few workouts to see your strength curves here.</div>');return}
+  if(!used.includes(progEx))progEx=used[0];
+  const pts=S.workouts.map(w=>{const en=w.entries.find(e=>e.exId===progEx);if(!en)return null;
+    return{t:w.start,e:Math.max(...en.sets.map(s=>e1rm(+s.w,+s.r))),w:Math.max(...en.sets.map(s=>+s.w||0)),v:en.sets.reduce((a,s)=>a+(+s.w||0)*(+s.r||0),0)}}).filter(Boolean);
+  const u=S.settings.unit,best=pts.reduce((a,p)=>Math.max(a,p.e),0),heavy=pts.reduce((a,p)=>Math.max(a,p.w),0);
+  const counts={};S.workouts.forEach(w=>w.entries.forEach(en=>{const m=ex(en.exId).muscle;counts[m]=(counts[m]||0)+en.sets.length}));
+  const maxC=Math.max(1,...Object.values(counts));
+  V(`<div class="card"><select onchange="progEx=this.value;render()">${used.map(id=>`<option value="${id}" ${id===progEx?"selected":""}>${esc(ex(id).name)}</option>`).join("")}</select>
+    <div class="row" style="margin:12px 0"><div class="stat"><b>${best.toFixed(1)}</b><span class="muted small">best est. 1RM (${u})</span></div>
+    <div class="stat"><b>${heavy}</b><span class="muted small">heaviest (${u})</span></div><div class="stat"><b>${pts.length}</b><span class="muted small">sessions</span></div></div>
+    <div class="muted small">Estimated 1-rep max over time</div><canvas id="chart"></canvas></div>
+    <div class="card"><h2>Sets per muscle (all time)</h2>${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([m,c])=>`<div class="small" style="margin:6px 0"><div class="row between"><span>${m}</span><span class="muted">${c}</span></div>
+    <div style="height:6px;background:var(--card2);border-radius:3px"><div style="height:6px;width:${c/maxC*100}%;background:var(--accent);border-radius:3px"></div></div></div>`).join("")}</div>`);
+  drawChart(pts);
+}
+function drawChart(pts,id="chart",target=null){
+  const c=document.getElementById(id),dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;
+  const g=c.getContext("2d");g.scale(dpr,dpr);g.font="11px -apple-system,sans-serif";
+  if(pts.length<1)return;
+  const ys=pts.map(p=>p.e).concat(target!=null?[target]:[]),mn=Math.min(...ys)*.97,mx=Math.max(...ys)*1.03||1,pad=30;
+  const X=i=>pad+(pts.length===1?(W-pad-10)/2:i*(W-pad-10)/(pts.length-1)),Y=v=>H-20-(v-mn)/(mx-mn||1)*(H-35);
+  g.strokeStyle="#2b303b";g.fillStyle="#8b93a3";
+  for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3,y=Y(v);g.beginPath();g.moveTo(pad,y);g.lineTo(W,y);g.stroke();g.fillText(Math.round(v),0,y+4)}
+  if(target!=null){const y=Y(target);g.save();g.setLineDash([5,4]);g.strokeStyle="#34c77b";g.beginPath();g.moveTo(pad,y);g.lineTo(W,y);g.stroke();g.restore();g.fillStyle="#34c77b";g.fillText("goal",W-26,y-4)}
+  g.strokeStyle="#ff6b2c";g.lineWidth=2.5;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(i),Y(p.e)):g.moveTo(X(i),Y(p.e)));g.stroke();
+  g.fillStyle="#ff6b2c";pts.forEach((p,i)=>{g.beginPath();g.arc(X(i),Y(p.e),3.5,0,7);g.fill()});
+  g.fillStyle="#8b93a3";const d=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  g.fillText(d(pts[0].t),pad,H-4);if(pts.length>1){const s=d(pts[pts.length-1].t);g.fillText(s,W-g.measureText(s).width,H-4)}
+}
+
+/* ---------- routines ---------- */
+let editR=null;
+function vRoutines(){
+  T("Routines");
+  if(editR){
+    const r=editR;
+    V(`<div class="card"><input value="${esc(r.name)}" placeholder="Routine name (e.g. Push Day)" oninput="editR.name=this.value">
+     <div style="margin-top:10px">${r.exIds.map((id,i)=>`<div class="list-item"><span>${esc(ex(id).name)}</span><span><button class="ghost" onclick="mvR(${i},-1)">↑</button><button class="ghost" onclick="mvR(${i},1)">↓</button><button class="danger" onclick="editR.exIds.splice(${i},1);render()">✕</button></span></div>`).join("")||'<div class="muted small">No exercises yet.</div>'}</div>
+     <button class="block" style="margin-top:10px" onclick="openExercisePicker(null,id=>{editR.exIds.push(id);toast(ex(id).name+' added');render()})">+ Add exercise</button></div>
+     <div class="row"><button class="block" onclick="editR=null;render()">Cancel</button><button class="primary block" onclick="saveRoutine()">Save routine</button></div>`);
+    return;
+  }
+  document.getElementById("hdr-act").innerHTML=`<button class="primary" onclick="editR={id:uid(),name:'',exIds:[]};render()">+ New</button>`;
+  V(S.routines.length?S.routines.map(r=>`<div class="card"><div class="row between"><h3>${esc(r.name)}</h3>
+     <span><button class="ghost" onclick="editR=JSON.parse(JSON.stringify(S.routines.find(x=>x.id==='${r.id}')));render()">Edit</button><button class="danger" onclick="delRoutine('${r.id}')">Delete</button></span></div>
+     <div class="muted small">${r.exIds.map(id=>esc(ex(id).name)).join(" · ")}</div>
+     <button class="primary block" style="margin-top:10px" onclick="startWorkout('${r.id}');go('workout')">Start</button></div>`).join("")
+   :'<div class="empty">No routines yet.<br>Make one like "Push Day" or "Legs" so you can start it with one tap.</div>');
+}
+function mvR(i,d){const a=editR.exIds,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()}
+function saveRoutine(){if(!editR.name.trim()){alert("Give the routine a name.");return}const i=S.routines.findIndex(r=>r.id===editR.id);i<0?S.routines.push(editR):S.routines[i]=editR;editR=null;save();closeSheet();render()}
+function delRoutine(id){if(confirm("Delete this routine?")){S.routines=S.routines.filter(r=>r.id!==id);save();render()}}
+
+/* ---------- settings ---------- */
+function vSettings(){
+  T("Settings");
+  const bw=S.bodyweight.slice(-1)[0];
+  V(`<div class="card"><h2>Units</h2><div class="chips">${["kg","lb"].map(u=>`<span class="chip ${S.settings.unit===u?"on":""}" onclick="S.settings.unit='${u}';save();render()">${u}</span>`).join("")}</div></div>
+   <div class="card"><h2>Rest timer</h2><div class="chips">${[30,60,90,120,180,240].map(s=>`<span class="chip ${S.settings.rest===s?"on":""}" onclick="S.settings.rest=${s};save();render()">${s<60?s+"s":(s/60)+" min"}</span>`).join("")}</div>
+     <p class="muted small" style="margin:8px 0 0">Starts automatically when you tick off a set.</p></div>
+   <div class="card"><h2>Backup</h2><p class="muted small" style="margin:0 0 10px">Your data lives only on this phone. Export a backup now and then.</p>
+     <div class="row"><button class="block" onclick="exportData()">Export</button><label class="block" style="flex:1"><span class="block" style="display:block;text-align:center;background:var(--card2);border-radius:10px;padding:13px">Import</span><input type="file" accept=".json,application/json" class="hidden" onchange="importData(this.files[0])"></label></div></div>
+   <div class="card"><h2>Custom exercises</h2>${S.exercises.filter(e=>e.custom).map(e=>`<div class="list-item small"><span>${esc(e.name)} <span class="muted">· ${e.muscle}</span></span><button class="danger" onclick="delEx('${e.id}')">Delete</button></div>`).join("")||'<div class="muted small">None yet. Create them from “Add exercise”.</div>'}</div>
+   <p class="muted small" style="text-align:center">IronLog · works offline · no account, no tracking</p>`);
+}
+/* ---------- goals view ---------- */
+let pickingGoal=false;
+function setGoal(type){
+  const g=GOALS[type],cur=S.bodyweight.slice(-1)[0];
+  S.goal={type,days:g.days,target:S.goal&&S.goal.target||null,startW:cur?cur.v:null,since:Date.now()};
+  S.settings.rest=g.rest;pickingGoal=false;save();render();toast("Goal set · rest timer "+g.rest+"s");
+}
+function nutrition(){
+  const p=S.profile,bw=S.bodyweight.slice(-1)[0],g=goal();
+  if(!g||!bw||!p.age||!p.height||!p.sex)return null;
+  const kg=toKg(bw.v),bmr=10*kg+6.25*p.height-5*p.age+(p.sex==="m"?5:-161);
+  const tdee=bmr*(+p.activity||1.375);
+  return{maint:Math.round(tdee/10)*10,kcal:Math.round((tdee+g.kcal)/10)*10,protein:Math.round(kg*g.protein)};
+}
+function vGoals(){
+  T("Goals");
+  const g=goal(),u=S.settings.unit;
+  if(!g||pickingGoal){
+    V(`<div class="card"><h2>What's your goal?</h2><p class="muted small" style="margin:0 0 12px">IronLog adjusts reps, rest time and your weekly target to match.</p>
+      <div class="goal-grid">${Object.entries(GOALS).map(([k,x])=>`<button class="goal-opt ${g&&g.type===k?"on":""}" onclick="setGoal('${k}')"><span style="font-size:24px">${x.icon}</span><b>${x.name}</b><span class="muted small">${x.reps} reps · ${x.days}×/week</span></button>`).join("")}</div>
+      ${g?`<button class="block" style="margin-top:12px" onclick="pickingGoal=false;render()">Cancel</button>`:""}</div>`);
+    return;
+  }
+  const bw=S.bodyweight,cur=bw.slice(-1)[0],wk=weekCount(),n=nutrition(),h=S.health.find(x=>x.d===todayKey()),p=S.profile;
+  let wprog="";
+  if(g.target&&cur&&g.startW!=null&&g.startW!==g.target){
+    const pct=Math.max(0,Math.min(100,(cur.v-g.startW)/(g.target-g.startW)*100));
+    wprog=`<div class="row between small" style="margin-top:10px"><span>Start ${g.startW}</span><span><b>${cur.v} ${u}</b></span><span>Goal ${g.target}</span></div><div class="bar"><div style="width:${pct}%"></div></div>
+      <div class="muted small" style="margin-top:4px">${Math.round(pct)}% of the way · ${Math.abs(Math.round((g.target-cur.v)*10)/10)} ${u} to go</div>`;
+  }
+  V(`<div class="card"><div class="row between"><div class="row"><span style="font-size:30px">${g.icon}</span><div><h2 style="margin:0">${esc(g.name)}</h2><div class="muted small">since ${fmtDate(g.since)}</div></div></div>
+      <button class="ghost" onclick="pickingGoal=true;render()">Change</button></div>
+      <p class="small" style="margin:10px 0">${g.desc}</p>
+      <div class="row"><div class="stat"><b>${g.reps}</b><span class="muted small">reps</span></div><div class="stat"><b>${g.sets}</b><span class="muted small">sets</span></div><div class="stat"><b>${g.rest}s</b><span class="muted small">rest</span></div></div>
+      <ul class="cues small" style="margin-top:10px">${g.tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>
+    <div class="card"><div class="row between"><h2 style="margin:0">This week</h2><span><b>${wk}</b> / ${g.days} workouts</span></div>
+      <div class="bar" style="margin-top:8px"><div style="width:${Math.min(100,wk/g.days*100)}%;${wk>=g.days?"background:var(--good)":""}"></div></div>
+      <div class="row small" style="margin-top:10px"><span class="muted">Target per week</span>${[2,3,4,5,6].map(d=>`<span class="chip ${g.days===d?"on":""}" onclick="S.goal.days=${d};save();render()">${d}</span>`).join("")}</div></div>
+    <div class="card"><h2>Body weight</h2>
+      <div class="row"><input id="bw" type="number" inputmode="decimal" placeholder="${cur?"Last: "+cur.v+" "+u:"Today's weight ("+u+")"}"><button class="primary" onclick="logBW()">Log</button></div>
+      <div class="row" style="margin-top:8px"><span class="small muted" style="white-space:nowrap">Goal weight</span><input type="number" inputmode="decimal" value="${g.target||""}" placeholder="${u}" onchange="setTarget(this.value)"></div>
+      ${wprog}${bw.length>1?`<canvas id="bwchart" style="margin-top:10px;height:150px"></canvas>`:""}</div>
+    <div class="card"><h2>Daily nutrition</h2>
+      ${n?`<div class="row"><div class="stat"><b>${n.kcal.toLocaleString()}</b><span class="muted small">kcal / day</span></div><div class="stat"><b>${n.protein} g</b><span class="muted small">protein / day</span></div></div>
+        <p class="muted small" style="margin:8px 0 0">Maintenance ≈ ${n.maint.toLocaleString()} kcal (${g.kcal>0?"+":""}${g.kcal} for your goal). Estimates only; adjust by how your weight actually moves over 2–3 weeks.</p>`
+        :`<p class="muted small" style="margin:0 0 8px">Fill in your details${cur?"":" and log your weight"} to get a calorie and protein target.</p>`}
+      <div class="row" style="margin-top:10px"><select onchange="S.profile.sex=this.value;save();render()"><option value="">Sex</option><option value="m" ${p.sex==="m"?"selected":""}>Male</option><option value="f" ${p.sex==="f"?"selected":""}>Female</option></select>
+        <input type="number" inputmode="numeric" placeholder="Age" value="${p.age||""}" onchange="S.profile.age=+this.value;save();render()">
+        <input type="number" inputmode="numeric" placeholder="Height cm" value="${p.height||""}" onchange="S.profile.height=+this.value;save();render()"></div>
+      <select style="margin-top:8px" onchange="S.profile.activity=this.value;save();render()">${[["1.2","Desk job, little exercise"],["1.375","Light: 1–3 workouts/week"],["1.55","Moderate: 3–5 workouts/week"],["1.725","Very active: 6–7 days/week"]].map(([v,l])=>`<option value="${v}" ${(p.activity||"1.375")===v?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="card"><div class="row between"><h2 style="margin:0">⌚ Apple Watch / Health</h2><button class="ghost small" onclick="shortcutHelp()">Set up</button></div>
+      ${h?`<div class="row" style="margin-top:10px">${h.steps!=null?`<div class="stat"><b>${h.steps.toLocaleString()}</b><span class="muted small">steps</span></div>`:""}${h.kcal!=null?`<div class="stat"><b>${h.kcal}</b><span class="muted small">active kcal</span></div>`:""}${h.rhr!=null?`<div class="stat"><b>${h.rhr}</b><span class="muted small">resting HR</span></div>`:""}</div>`
+        :`<p class="muted small" style="margin:8px 0 0">Pull today's steps, calories, resting heart rate and weight from your Watch.</p>`}
+      <div class="row" style="margin-top:10px"><button class="block" onclick="runHealthShortcut()">1 · Get from Watch</button><button class="primary block" onclick="pasteHealth()">2 · Paste</button></div>
+      <p class="muted small" style="margin:10px 0 0"><b>Fitbit:</b> Google shut down Fitbit's public data API in late 2026, so it can't connect directly. If you use an app that copies Fitbit data into Apple Health, the same buttons will pick it up.</p></div>`);
+  if(bw.length>1)drawChart(bw.slice(-30).map(b=>({t:b.t,e:b.v})),"bwchart",g.target||null);
+}
+function setTarget(v){S.goal.target=parseFloat(v)||null;const cur=S.bodyweight.slice(-1)[0];if(S.goal.startW==null&&cur)S.goal.startW=cur.v;save();render()}
+function logBW(){const v=parseFloat(document.getElementById("bw").value);if(!v)return;S.bodyweight.push({t:Date.now(),v});if(S.goal&&S.goal.startW==null)S.goal.startW=v;save();render()}
+function delEx(id){if(confirm("Delete this exercise? Past workouts keep their sets but show it as deleted.")){S.exercises=S.exercises.filter(e=>e.id!==id);save();render()}}
+async function exportData(){
+  const json=JSON.stringify(S,null,1),name="ironlog-backup-"+new Date().toISOString().slice(0,10)+".json";
+  const file=new File([json],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"IronLog backup"});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click();
+}
+function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.exercises||!d.workouts)throw 0;
+  if(confirm(`Replace everything on this phone with the backup (${d.workouts.length} workouts)?`)){S=d;save();render();toast("Backup restored")}}catch(e){alert("That file isn't an IronLog backup.")}};r.readAsText(f)}
+
+/* ---------- boot ---------- */
+render();
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
