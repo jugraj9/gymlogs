@@ -1,4 +1,6 @@
 android/build/
+# The APK lives on the android-download branch, never on the website (main is served by GitHub Pages)
+/IronLog.apk
 *.jks
 *.keystore
 *.idsig
